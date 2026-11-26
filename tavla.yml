@@ -1,0 +1,55 @@
+name: Familjetavla
+
+on:
+  schedule:
+    # Strax efter midnatt svensk tid. Två tider för att täcka både vinter- och sommartid;
+    # programmet hoppar över körningen som inte infaller efter midnatt.
+    - cron: "5 22 * * *"
+    - cron: "5 23 * * *"
+  workflow_dispatch:         # knappen "Run workflow" för att köra direkt
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  rita:
+    runs-on: ubuntu-latest
+    outputs:
+      hoppa: ${{ steps.rita.outputs.hoppa }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Rita dagens sida
+        id: rita
+        run: python tavla.py
+        env:
+          TZ: Europe/Stockholm
+          SCHEMALAGD: ${{ github.event_name == 'schedule' }}
+          IMAGE_NAME: ${{ secrets.IMAGE_NAME }}
+          CAL_NISSE: ${{ secrets.CAL_NISSE }}
+          CAL_ALEXANDER: ${{ secrets.CAL_ALEXANDER }}
+          CAL_LOVISA: ${{ secrets.CAL_LOVISA }}
+          CAL_CORNELIA: ${{ secrets.CAL_CORNELIA }}
+          CAL_FAMILJ: ${{ secrets.CAL_FAMILJ }}
+      - if: steps.rita.outputs.hoppa != 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  publicera:
+    needs: rita
+    if: needs.rita.outputs.hoppa != 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/deploy-pages@v4
