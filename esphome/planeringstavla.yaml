@@ -1,0 +1,80 @@
+# ESPHome för reTerminal E1004 "Planeringstavla"
+# Vaknar en gång per dygn, hämtar dagens bild från GitHub Pages, visar den och somnar.
+# Kräver ESPHome 2026.7.0 eller senare. Stäm av mot Seeeds "reTerminal E-Series
+# Firmware Hub"-exempel för E1004 innan första flashning.
+
+esphome:
+  name: planeringstavla
+  on_boot:
+    priority: -100
+    then:
+      - wait_until:
+          condition:
+            wifi.connected:
+          timeout: 40s
+      - wait_until:
+          condition:
+            time.has_time:
+          timeout: 20s
+      - component.update: veckobild
+
+esp32:
+  board: esp32-s3-devkitc-1
+  variant: esp32s3
+  framework:
+    type: esp-idf
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+logger:
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  fast_connect: true
+
+time:
+  - platform: sntp
+    id: klocka
+    timezone: Europe/Stockholm
+
+http_request:
+  verify_ssl: true
+  timeout: 30s
+
+online_image:
+  - id: veckobild
+    url: !secret bild_url
+    format: PNG
+    type: RGB565
+    update_interval: never
+    on_download_finished:
+      then:
+        - component.update: skarm
+        - delay: 45s            # färgpanelen behöver ca 20–30 s för att rita
+        - deep_sleep.enter:
+            id: somn
+            until: "01:00:00"   # nästa hämtning kl. 01.00 (bilden ritas strax efter midnatt)
+            time_id: klocka
+    on_error:
+      then:
+        - deep_sleep.enter:
+            id: somn
+            sleep_duration: 60min   # försök igen om en timme
+
+spi:
+  clk_pin: GPIO7
+  mosi_pin: GPIO9
+
+display:
+  - platform: epaper_spi
+    id: skarm
+    model: seeed-reterminal-e1004
+    update_interval: never
+    lambda: |-
+      it.image(0, 0, id(veckobild));
+
+deep_sleep:
+  id: somn
