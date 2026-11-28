@@ -8,7 +8,7 @@ Resultatet sparas som out/<IMAGE_NAME>.png, plus out/index.html (tom sida).
   python3 tavla.py                 # riktig körning (kräver nätverk)
   python3 tavla.py --test          # provkörning med inbyggda exempelhändelser
 """
-import argparse, json, os, re, sys, urllib.request
+import argparse, json, os, re, sys, time, urllib.request
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -199,11 +199,17 @@ def weather(cfg, today, week_start):
            "&current=temperature_2m,weather_code"
            "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code"
            "&timezone=Europe%2FStockholm&forecast_days=10").format(**w)
-    try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
-            j = json.load(r)
-    except Exception as ex:
-        print(f"Varning: inget väder: {ex}", file=sys.stderr)
+    j = None
+    for forsok in range(5):  # open-meteo svarar ibland inte direkt – försök igen
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
+                j = json.load(r)
+            break
+        except Exception as ex:
+            print(f"Varning: väder, försök {forsok + 1}: {ex}", file=sys.stderr)
+            time.sleep(10 * (forsok + 1))
+    if j is None:
+        print("Varning: inget väder", file=sys.stderr)
         return None
     dd = j["daily"]
     days = {date.fromisoformat(t): dict(hi=dd["temperature_2m_max"][i], lo=dd["temperature_2m_min"][i],
