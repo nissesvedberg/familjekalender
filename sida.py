@@ -234,10 +234,6 @@ def render(events, wx, now, out="tavla.png", week_start=None,
     d.text((M, 26), DAG[today.weekday()], font=font("Bold", 74), fill=C["black"])
     d.text((M, 104), f"{today.day} {MON[today.month-1]}", font=font("Bold", 74), fill=C["black"])
     todays = [e for e in on_day(real, today)]
-    n_week = sum(len(on_day(real, ws + timedelta(i))) for i in range(7))
-    akt = lambda n: f"{n} aktivitet" + ("" if n == 1 else "er")
-    d.text((M, 190), f"Vecka {today.isocalendar()[1]}  ·  {akt(len(todays))} idag  ·  {n_week} i veckan",
-           font=font("Regular", 27), fill=C["black"])
     if wx:
         draw_weather(d, 620, 34, W - M - 620, wx)
     d.line([M, 238, W - M, 238], fill=C["black"], width=4)
@@ -322,8 +318,7 @@ def render(events, wx, now, out="tavla.png", week_start=None,
         if len(items) > maxn:
             d.text((rx + 36, y), f"+ {len(items) - maxn} till", font=font("Bold", 21), fill=C["red"])
             y += 30
-        d.text((rx, y + 2), src, font=font("Italic", 17), fill=C["black"])
-        y += 30
+        y += 6
         d.line([rx, y, rx + rw, y], fill=C["black"], width=1)
         y += 18
 
@@ -399,11 +394,6 @@ def render(events, wx, now, out="tavla.png", week_start=None,
         yy += 44
     centered(d, W / 2, yy + 2, f"– {who}", font("Regular", 24))
 
-    # ===== sidfot
-    d.line([M, H - 46, W - M, H - 46], fill=C["black"], width=2)
-    ff = font("Regular", 19)
-    d.text((M, H - 38), f"Uppdaterad {now.day}/{now.month} kl {now:%H:%M}", font=ff, fill=C["black"])
-    text_r(d, W - M, H - 38, sources + (" · Väder " + wx["place"] if wx else ""), ff)
 
     pal = Image.new("P", (1, 1))
     pal.putpalette(sum(C.values(), ()) + (0, 0, 0) * (256 - len(C)))
