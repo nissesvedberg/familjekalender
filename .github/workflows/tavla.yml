@@ -39,6 +39,7 @@ jobs:
           CAL_ALEXANDER: ${{ secrets.CAL_ALEXANDER }}
           CAL_LOVISA: ${{ secrets.CAL_LOVISA }}
           CAL_CORNELIA: ${{ secrets.CAL_CORNELIA }}
+          CAL_VIKTORIA: ${{ secrets.CAL_VIKTORIA }}
           CAL_FAMILJ: ${{ secrets.CAL_FAMILJ }}
       - if: steps.rita.outputs.hoppa != 'true'
         uses: actions/upload-pages-artifact@v3
