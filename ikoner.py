@@ -1,4 +1,4 @@
-"""Små personsymboler (svamp, sportbil, fågel, hund) ritade som vektorformer."""
+"""Små personsymboler (svamp, sportbil, fågel, hund, hus, blomma) ritade som vektorformer."""
 from PIL import Image, ImageDraw
 
 C = {"black": (0, 0, 0, 255), "white": (255, 255, 255, 255), "red": (255, 0, 0, 255),
@@ -61,7 +61,17 @@ def _hus(d, col):
     d.rectangle([84, 16, 94, 36], fill=C["black"])                                    # skorsten
 
 
-DRAW = {"svamp": _svamp, "bil": _bil, "fagel": _fagel, "hund": _hund, "hus": _hus}
+def _blomma(d, col):
+    d.line([(62, 50), (62, 96)], fill=C["green"], width=7)  # stjälk
+    d.polygon([(62, 82), (34, 66), (44, 88)], fill=C["green"], outline=C["black"])  # blad
+    d.polygon([(62, 74), (90, 58), (80, 80)], fill=C["green"], outline=C["black"])
+    for dx, dy in ((0, -22), (19, -11), (19, 11), (0, 22), (-19, 11), (-19, -11)):
+        cx, cy = 62 + dx, 38 + dy
+        d.ellipse([cx - 14, cy - 14, cx + 14, cy + 14], fill=C[col], outline=C["black"], width=4)  # kronblad
+    d.ellipse([50, 26, 74, 50], fill=C["yellow"], outline=C["black"], width=4)  # mitt
+
+
+DRAW = {"svamp": _svamp, "bil": _bil, "fagel": _fagel, "hund": _hund, "hus": _hus, "blomma": _blomma}
 
 
 def ikon(kind, color, h):
