@@ -6,6 +6,7 @@
     {"id": "alexander", "name": "Alexander", "color": "blue", "calendars_env": ["CAL_ALEXANDER"], "icon": "bil"},
     {"id": "lovisa", "name": "Lovisa", "color": "green", "calendars_env": ["CAL_LOVISA"], "exclude": ["\\b7B\\b", "(?i)åk\\s*9"], "icon": "fagel"},
     {"id": "cornelia", "name": "Cornelia", "color": "black", "calendars_env": ["CAL_CORNELIA"], "exclude": ["(?i)spanska", "(?i)franska", "(?i)tyska\\s*(nivå\\s*)?1\\b", "(?i)^Tyska:Läxa$", "(?i)ma3"], "icon": "hund"},
+    {"id": "viktoria", "name": "Viktoria", "color": "red", "calendars_env": ["CAL_VIKTORIA"], "icon": "blomma"},
     {"id": "familj", "name": "Familjen", "color": "yellow", "calendars_env": ["CAL_FAMILJ"], "icon": "hus", "assign_by_name": true}
   ]
 }
