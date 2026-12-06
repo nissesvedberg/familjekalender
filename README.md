@@ -40,5 +40,6 @@ aldrig upp på GitHub. Skärmen flashas en gång via USB-kabel (Claude hjälper 
   kan se den. Byt `IMAGE_NAME` (och `bild_url` på skärmen) om adressen läckt.
 - **60 dagar utan ändringar** i ett publikt repo pausar GitHub den schemalagda körningen och
   mejlar dig. Klicka *Enable workflow* under *Actions* så är den igång igen.
+- **Middagar:** skriv in veckans rätter i `middagar.json` (datum → kort namn). De syns under Idag och längst ned i veckokolumnerna.
 - **Ändra personer, symboler, färger eller filter** i `config.json`. Plats för vädret anges under `weather`.
 - **Provkör lokalt:** `pip install -r requirements.txt` och `python tavla.py --test`.

@@ -271,10 +271,19 @@ def main():
         events = load_events(cfg, frm, to, tz)
         wx = weather(cfg, today, ws)
 
+    dinners = {}
+    mp = os.path.join(HERE, "middagar.json")
+    if os.path.exists(mp):
+        for k, v in json.load(open(mp, encoding="utf-8")).items():
+            try:
+                dinners[date.fromisoformat(k)] = v
+            except ValueError:
+                pass
+
     os.makedirs(a.out, exist_ok=True)
     name = os.environ.get("IMAGE_NAME", "tavla").strip() or "tavla"
     path = os.path.join(a.out, f"{name}.png")
-    sida.render(events, wx, now, out=path, week_start=ws)
+    sida.render(events, wx, now, out=path, week_start=ws, dinners=dinners)
     with open(os.path.join(a.out, "index.html"), "w") as f:
         f.write("<!doctype html><title>.</title>")
     print(f"{len(events)} händelser → {path}")

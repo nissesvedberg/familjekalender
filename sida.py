@@ -221,7 +221,8 @@ def draw_weather(d, x, y, w, wx):
 
 # ------------------------------------------------------------ sidan ---------
 def render(events, wx, now, out="tavla.png", week_start=None,
-           sources="Google Kalender · Familj · InfoMentor · Studybee"):
+           sources="Google Kalender · Familj · InfoMentor · Studybee", dinners=None):
+    dinners = dinners or {}
     img = Image.new("RGB", (W, H), C["white"])
     _IMG[0] = img
     d = ImageDraw.Draw(img)
@@ -241,6 +242,13 @@ def render(events, wx, now, out="tavla.png", week_start=None,
     # ===== mitten
     top, mid_bottom, split = 258, 735, 640
     d.text((M, top), "Idag", font=font("Bold", 44), fill=C["black"])
+    if dinners.get(today):
+        dx = M + tl(d, "Idag", font("Bold", 44)) + 30
+        lab = "Middag: "
+        d.text((dx, top + 16), lab, font=font("Bold", 24), fill=C["red"])
+        dx2 = dx + tl(d, lab, font("Bold", 24))
+        d.text((dx2, top + 15), fit1(d, dinners[today], font("Italic", 26), split - 30 - dx2),
+               font=font("Italic", 26), fill=C["black"])
     y = top + 60
     lov = [e for e in on_day(events, today) if e["kind"] == "lov"]
     if lov:
@@ -340,6 +348,11 @@ def render(events, wx, now, out="tavla.png", week_start=None,
     d.line([M, gy, W - M, gy], fill=C["black"], width=1)
     fe, fet, fad = font("Regular", 20), font("Bold", 20), font("Bold", 20)
     lh = 23
+    week_din = {i: dinners.get(ws + timedelta(i)) for i in range(7)}
+    fdin = font("Italic", 19)
+    din_lines = {i: wrap(d, t, fdin, cw - 20, 3) for i, t in week_din.items() if t}
+    din_h = (30 + 21 * max(len(v) for v in din_lines.values())) if din_lines else 0
+    ev_bottom = bottom - din_h
     for i in range(7):
         day = ws + timedelta(i)
         x = M + i * cw
@@ -367,8 +380,8 @@ def render(events, wx, now, out="tavla.png", week_start=None,
             lines = wrap(d, txt, fad if e["allday"] else fe, inner, 4)
             need = lh * len(lines) + 8
             more = len(items) - k
-            if y + need > bottom - (lh if more > 1 else 0) - 4:
-                d.text((x + 10, bottom - lh - 4), f"+ {more} till", font=font("Bold", 19), fill=C["red"])
+            if y + need > ev_bottom - (lh if more > 1 else 0) - 4:
+                d.text((x + 10, ev_bottom - lh - 4), f"+ {more} till", font=font("Bold", 19), fill=C["red"])
                 break
             mark(x + 15, y + 11, e["p"], 20)
             for j, ln in enumerate(lines):
@@ -381,6 +394,14 @@ def render(events, wx, now, out="tavla.png", week_start=None,
                     d.text((tx, y), ln, font=fad if e["allday"] else fe, fill=C["black"])
                 y += lh
             y += 8
+        if i in din_lines:
+            dy = ev_bottom + 4
+            d.line([x + 6, ev_bottom, x + cw - 6, ev_bottom], fill=C["black"], width=1)
+            d.text((x + 10, dy), "Middag", font=font("Bold", 17), fill=C["red"])
+            dy += 22
+            for ln in din_lines[i]:
+                d.text((x + 10, dy), ln, font=fdin, fill=C["black"])
+                dy += 21
     d.line([M, bottom, W - M, bottom], fill=C["black"], width=1)
 
     # ===== Dagens citat
